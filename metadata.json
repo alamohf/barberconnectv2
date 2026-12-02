@@ -1,0 +1,6 @@
+{
+  "name": "Barber Connect Visual",
+  "description": "Plataforma bilateral de geolocalização e acessibilidade para barbearias conectando clientes surdos a barbearias inclusivas e clientes ouvintes a barbeiros surdos via bancada visual interativa.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
