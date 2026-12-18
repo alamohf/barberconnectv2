@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Eye, MapPin, Scissors, ShieldCheck, User } from 'lucide-react';
+import { Calendar, Eye, LogIn, MapPin, Scissors, ShieldCheck, User } from 'lucide-react';
 import { SimulationMode } from '../types/barber';
 
 interface TopNavigationProps {
@@ -9,6 +9,7 @@ interface TopNavigationProps {
   onChangeSimulationMode: (mode: SimulationMode) => void;
   agendamentosCount: number;
   onOpenAgendamentos: () => void;
+  onOpenLogin: () => void;
 }
 
 export const TopNavigation: React.FC<TopNavigationProps> = ({
@@ -18,15 +19,16 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   onChangeSimulationMode,
   agendamentosCount,
   onOpenAgendamentos,
+  onOpenLogin,
 }) => {
   return (
     <>
-      {/* Barra superior discreta de simulação de perfil (não fixa para respeitar ergonomia mobile) */}
+      {/* Barra superior discreta de simulação de perfil (para testes rápidos) */}
       <div className="bg-slate-900 text-slate-100 border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-center gap-2 text-xs text-slate-300">
             <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
-            <span className="font-medium">Simulação de Perfil (Testes):</span>
+            <span className="font-medium">Modo de Visualização:</span>
           </div>
 
           <div
@@ -44,7 +46,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               }`}
             >
               <User className="w-3.5 h-3.5 hidden sm:inline shrink-0" aria-hidden="true" />
-              <span>Modo Cliente</span>
+              <span>Cliente</span>
             </button>
 
             <button
@@ -115,6 +117,15 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={onOpenLogin}
+              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-950 text-white hover:bg-slate-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            >
+              <LogIn className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+              <span>Login Barbeiro</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onOpenAgendamentos}
               className="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-xs sm:text-sm font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
@@ -139,7 +150,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             }`}
           >
             <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Mapa & Busca</span>
+            <span>Mapa &amp; Busca</span>
           </button>
           <button
             type="button"

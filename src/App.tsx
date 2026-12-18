@@ -8,6 +8,7 @@ import { TelaBancadaVisual } from './components/TelaBancadaVisual';
 import { BarbeariaModal } from './components/BarbeariaModal';
 import { AgendamentosDrawer } from './components/AgendamentosDrawer';
 import { PainelProVsFree } from './components/PainelProVsFree';
+import { LoginModal } from './components/LoginModal';
 
 function getRouteFromPath(): '/' | '/atendimento-visual' {
   if (typeof window !== 'undefined' && window.location.pathname.includes('atendimento-visual')) {
@@ -31,6 +32,7 @@ export default function App() {
   const [modalBarbeariaId, setModalBarbeariaId] = useState<string | null>(null);
   const [agendamentosOpen, setAgendamentosOpen] = useState(false);
   const [painelBarbeiroOpen, setPainelBarbeiroOpen] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
 
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>(() => [
     {
@@ -182,6 +184,7 @@ export default function App() {
         onChangeSimulationMode={handleChangeSimulationMode}
         agendamentosCount={agendamentos.length}
         onOpenAgendamentos={() => setAgendamentosOpen(true)}
+        onOpenLogin={() => setLoginModalOpen(true)}
       />
 
       {/* Botão rápido no topo se o usuário estiver em Modo Barbeiro para abrir o Painel Pro vs Free */}
@@ -256,6 +259,15 @@ export default function App() {
         agendamentos={agendamentos}
         onClose={() => setAgendamentosOpen(false)}
         onRemover={handleRemoverAgendamento}
+      />
+
+      <LoginModal
+        open={loginModalOpen}
+        onClose={() => setLoginModalOpen(false)}
+        onLogin={(mode) => {
+          handleChangeSimulationMode(mode);
+          setPainelBarbeiroOpen(true);
+        }}
       />
 
       {/* Modal/Drawer do Painel Pro vs Free */}
