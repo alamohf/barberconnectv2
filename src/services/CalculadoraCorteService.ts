@@ -14,6 +14,7 @@ export interface OpcaoVisualMeta<T extends string> {
   subtitulo: string;
   preco: number;
   tempoMin: number;
+  fotoUrl?: string;
 }
 
 export const ESTILOS_TOPO: OpcaoVisualMeta<EstiloTopo>[] = [
@@ -23,6 +24,7 @@ export const ESTILOS_TOPO: OpcaoVisualMeta<EstiloTopo>[] = [
     subtitulo: 'Clássico alinhado na tesoura e pente',
     preco: 35,
     tempoMin: 30,
+    fotoUrl: '/src/assets/images/haircut_social_tesoura_1797557249708.jpg',
   },
   {
     id: 'degrade',
@@ -30,6 +32,7 @@ export const ESTILOS_TOPO: OpcaoVisualMeta<EstiloTopo>[] = [
     subtitulo: 'Transição gradual limpa nas laterais',
     preco: 45,
     tempoMin: 40,
+    fotoUrl: '/src/assets/images/haircut_degrade_fade_1797557248957.jpg',
   },
   {
     id: 'militar',
@@ -37,6 +40,7 @@ export const ESTILOS_TOPO: OpcaoVisualMeta<EstiloTopo>[] = [
     subtitulo: 'Corte prático uniforme na máquina',
     preco: 30,
     tempoMin: 20,
+    fotoUrl: '/src/assets/images/haircut_militar_buzz_1797557251072.jpg',
   },
   {
     id: 'surfista',
@@ -44,6 +48,7 @@ export const ESTILOS_TOPO: OpcaoVisualMeta<EstiloTopo>[] = [
     subtitulo: 'Volume natural com pontas desconectadas',
     preco: 40,
     tempoMin: 35,
+    fotoUrl: '/src/assets/images/haircut_surfista_wavy_1797557250469.jpg',
   },
 ];
 

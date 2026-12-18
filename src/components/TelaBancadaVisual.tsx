@@ -29,6 +29,7 @@ import {
   PenteGlyph,
   PezinhoGlyph,
 } from './HaircutVisualGlyph';
+import { LiveHaircutPreview } from './LiveHaircutPreview';
 
 interface TelaBancadaVisualProps {
   simulationMode: SimulationMode;
@@ -69,14 +70,14 @@ export const TelaBancadaVisual: React.FC<TelaBancadaVisualProps> = ({
             Bancada de Atendimento Visual exclusiva do Plano Pro
           </h1>
           <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-            Você está testando o perfil <strong className="text-slate-900">Barbeiro Free</strong>. Para usar a tela interativa na cadeira com seus clientes e aparecer em destaque no mapa, ative o Plano Pro.
+            Você está testando o perfil <strong className="text-slate-900">Barbeiro Free</strong>. Para usar a tela interativa na cadeira com pré-visualização ao vivo e aparecer em destaque no mapa, ative o Plano Pro.
           </p>
 
           <ul className="mt-6 space-y-3 text-sm text-slate-800 border-t border-b border-slate-100 py-5">
             <li className="flex items-start gap-2.5">
               <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                <strong>Bancada Visual na Cadeira:</strong> monte estilo, altura, pente e barba por toque com cálculo automático de valor e tempo.
+                <strong>Bancada Visual na Cadeira:</strong> monte estilo, altura, pente e barba por toque com pré-visualização gráfica dinâmica em tempo real.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
@@ -151,6 +152,9 @@ export const TelaBancadaVisual: React.FC<TelaBancadaVisualProps> = ({
               </p>
             </div>
           </div>
+
+          {/* Pré-visualização gráfica ao vivo em alto contraste */}
+          <LiveHaircutPreview selection={selection} isHighContrast={true} />
 
           {/* Grade de escolhas em alto contraste (>= 7:1) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -295,6 +299,9 @@ export const TelaBancadaVisual: React.FC<TelaBancadaVisualProps> = ({
           <span>Voltar ao Mapa</span>
         </button>
       </div>
+
+      {/* PRÉ-VISUALIZAÇÃO AO VIVO EM TEMPO REAL NA CADEIRA */}
+      <LiveHaircutPreview selection={selection} />
 
       {/* Navegação dos 3 passos */}
       <nav aria-label="Etapas do atendimento visual" className="grid grid-cols-3 gap-2">

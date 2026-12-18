@@ -7,6 +7,7 @@ import { TelaMapaDescoberta } from './components/TelaMapaDescoberta';
 import { TelaBancadaVisual } from './components/TelaBancadaVisual';
 import { BarbeariaModal } from './components/BarbeariaModal';
 import { AgendamentosDrawer } from './components/AgendamentosDrawer';
+import { PainelProVsFree } from './components/PainelProVsFree';
 
 function getRouteFromPath(): '/' | '/atendimento-visual' {
   if (typeof window !== 'undefined' && window.location.pathname.includes('atendimento-visual')) {
@@ -29,17 +30,29 @@ export default function App() {
   const [selectedBarbeariaId, setSelectedBarbeariaId] = useState<string | null>(null);
   const [modalBarbeariaId, setModalBarbeariaId] = useState<string | null>(null);
   const [agendamentosOpen, setAgendamentosOpen] = useState(false);
+  const [painelBarbeiroOpen, setPainelBarbeiroOpen] = useState(false);
 
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>(() => [
     {
       id: 'ag-seed-1',
-      barbearia_id: 'barber-maos-de-ouro',
-      barbearia_nome: 'Barbearia Mãos de Ouro',
+      barbearia_id: 'barber-abolicao-inclusiva',
+      barbearia_nome: 'Barbearia Abolição Inclusiva',
       cliente_nome: 'André Luiz',
       data: new Date().toISOString().split('T')[0],
       horario: '15:00',
       servico: 'Corte Personalizado Visual',
-      preco: 38,
+      preco: 32,
+      criado_em: new Date().toISOString(),
+    },
+    {
+      id: 'ag-seed-2',
+      barbearia_id: 'barber-abolicao-inclusiva',
+      barbearia_nome: 'Barbearia Abolição Inclusiva',
+      cliente_nome: 'Marcos Vinicius',
+      data: new Date().toISOString().split('T')[0],
+      horario: '17:00',
+      servico: 'Corte Máquina & Tesoura',
+      preco: 32,
       criado_em: new Date().toISOString(),
     },
   ]);
@@ -77,7 +90,6 @@ export default function App() {
           lng: position.coords.longitude,
         };
         const distToMossoro = GeoService.calculateDistanceKm(coords, MOSSORO_CENTER);
-        // Se o usuário estiver dentro da região de Mossoró (<= 25 km), usa GPS real; caso contrário mantém dados locais de Mossoró visíveis
         if (distToMossoro <= 25) {
           setUserLocation(coords);
           setLocationSourceLabel('GPS ativo (Mossoró/RN)');
@@ -99,10 +111,15 @@ export default function App() {
   }, [requestUserGps]);
 
   const barbearias = useMemo(() => {
-    // repoVersion força recálculo após upgrade simulado Free -> Pro
     void repoVersion;
     return repository.getAll(userLocation);
   }, [repository, userLocation, repoVersion]);
+
+  // Barbeiro simulado principal da conta (ex: Barbearia Abolição Inclusiva)
+  const barbeariaLogada = useMemo(
+    () => barbearias.find((b) => b.id === 'barber-abolicao-inclusiva') ?? barbearias[2] ?? barbearias[0],
+    [barbearias]
+  );
 
   const modalBarbearia = useMemo(
     () => barbearias.find((b) => b.id === modalBarbeariaId) ?? null,
@@ -116,23 +133,31 @@ export default function App() {
 
   const handleAtivarProTrial = useCallback(() => {
     setSimulationMode('barbeiro_pro');
-    // Também promove a barbearia de simulação Free no repositório para refletir no mapa imediatamente
-    repository.updateSubscriptionTier('barber-abolicao-inclusiva', 'pro');
+    if (barbeariaLogada) {
+      repository.updateSubscriptionTier(barbeariaLogada.id, 'pro');
+      repository.updateSubscriptionTier('barber-abolicao-inclusiva', 'pro');
+    }
     setRepoVersion((v) => v + 1);
-  }, [repository]);
+  }, [repository, barbeariaLogada]);
 
   const handleChangeSimulationMode = useCallback(
     (mode: SimulationMode) => {
       setSimulationMode(mode);
       if (mode === 'barbeiro_free') {
-        repository.updateSubscriptionTier('barber-abolicao-inclusiva', 'free');
+        if (barbeariaLogada) {
+          repository.updateSubscriptionTier(barbeariaLogada.id, 'free');
+          repository.updateSubscriptionTier('barber-abolicao-inclusiva', 'free');
+        }
         setRepoVersion((v) => v + 1);
       } else if (mode === 'barbeiro_pro') {
-        repository.updateSubscriptionTier('barber-abolicao-inclusiva', 'pro');
+        if (barbeariaLogada) {
+          repository.updateSubscriptionTier(barbeariaLogada.id, 'pro');
+          repository.updateSubscriptionTier('barber-abolicao-inclusiva', 'pro');
+        }
         setRepoVersion((v) => v + 1);
       }
     },
-    [repository]
+    [repository, barbeariaLogada]
   );
 
   const handleAgendar = useCallback((novo: Omit<Agendamento, 'id' | 'criado_em'>) => {
@@ -159,21 +184,54 @@ export default function App() {
         onOpenAgendamentos={() => setAgendamentosOpen(true)}
       />
 
+      {/* Botão rápido no topo se o usuário estiver em Modo Barbeiro para abrir o Painel Pro vs Free */}
+      {simulationMode !== 'cliente' && (
+        <div className="bg-amber-100 border-b border-amber-200 px-4 py-2.5">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 text-xs sm:text-sm">
+            <span className="font-semibold text-amber-950">
+              📊 Painel do Barbeiro ({simulationMode === 'barbeiro_pro' ? 'Plano Pro' : 'Plano Free'}): Acompanhe seus ganhos e clientes novos.
+            </span>
+            <button
+              type="button"
+              onClick={() => setPainelBarbeiroOpen(true)}
+              className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-slate-950 text-white font-bold hover:bg-slate-800 cursor-pointer shrink-0"
+            >
+              Abrir Painel de Desempenho
+            </button>
+          </div>
+        </div>
+      )}
+
       {currentRoute === '/' ? (
-        <TelaMapaDescoberta
-          barbearias={barbearias}
-          userLocation={userLocation}
-          locationSourceLabel={locationSourceLabel}
-          onRequestUserGps={() => requestUserGps(false)}
-          onResetMossoroCenter={() => {
-            setUserLocation(MOSSORO_CENTER);
-            setLocationSourceLabel('Centro de Mossoró/RN (Referência)');
-          }}
-          onSelectBarbearia={handleSelectBarbearia}
-          selectedBarbeariaId={selectedBarbeariaId}
-          simulationMode={simulationMode}
-          onIrParaBancadaVisual={() => navigate('/atendimento-visual')}
-        />
+        <div className="space-y-6 pb-12">
+          <TelaMapaDescoberta
+            barbearias={barbearias}
+            userLocation={userLocation}
+            locationSourceLabel={locationSourceLabel}
+            onRequestUserGps={() => requestUserGps(false)}
+            onResetMossoroCenter={() => {
+              setUserLocation(MOSSORO_CENTER);
+              setLocationSourceLabel('Centro de Mossoró/RN (Referência)');
+            }}
+            onSelectBarbearia={handleSelectBarbearia}
+            selectedBarbeariaId={selectedBarbeariaId}
+            simulationMode={simulationMode}
+            onIrParaBancadaVisual={() => navigate('/atendimento-visual')}
+          />
+
+          {/* Painel Pro vs Free incorporado na visão de barbeiro para acesso direto */}
+          {simulationMode !== 'cliente' && barbeariaLogada && (
+            <div className="max-w-7xl mx-auto px-3 sm:px-6">
+              <PainelProVsFree
+                barbearia={barbeariaLogada}
+                simulationMode={simulationMode}
+                agendamentos={agendamentos}
+                onAtivarPro={handleAtivarProTrial}
+                onVoltarFree={() => handleChangeSimulationMode('barbeiro_free')}
+              />
+            </div>
+          )}
+        </div>
       ) : (
         <TelaBancadaVisual
           simulationMode={simulationMode}
@@ -199,6 +257,44 @@ export default function App() {
         onClose={() => setAgendamentosOpen(false)}
         onRemover={handleRemoverAgendamento}
       />
+
+      {/* Modal/Drawer do Painel Pro vs Free */}
+      {painelBarbeiroOpen && barbeariaLogada && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-painel-barbeiro"
+        >
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-6 shadow-2xl relative">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-4">
+              <h3 id="modal-painel-barbeiro" className="font-display text-lg font-bold text-slate-950">
+                Painel de Desempenho e Ganhos do Barbeiro
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPainelBarbeiroOpen(false)}
+                className="min-h-[40px] px-3 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold"
+              >
+                Fechar
+              </button>
+            </div>
+
+            <PainelProVsFree
+              barbearia={barbeariaLogada}
+              simulationMode={simulationMode}
+              agendamentos={agendamentos}
+              onAtivarPro={() => {
+                handleAtivarProTrial();
+                setPainelBarbeiroOpen(false);
+              }}
+              onVoltarFree={() => {
+                handleChangeSimulationMode('barbeiro_free');
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
